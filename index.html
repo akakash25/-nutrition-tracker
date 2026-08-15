@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en" style=""><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>NutriGuide AI - Smart Nutrition Recommendations</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "error": "#ba1a1a",
+                      "secondary": "#006c49",
+                      "primary": "#0058be",
+                      "on-background": "#131b2e",
+                      "tertiary-container": "#6063ee",
+                      "background": "#faf8ff",
+                      "on-primary-fixed": "#001a42",
+                      "on-primary-container": "#fefcff",
+                      "tertiary-fixed": "#e1e0ff",
+                      "tertiary-fixed-dim": "#c0c1ff",
+                      "outline-variant": "#c2c6d6",
+                      "surface-variant": "#dae2fd",
+                      "on-tertiary-fixed-variant": "#2f2ebe",
+                      "secondary-fixed-dim": "#4edea3",
+                      "primary-fixed": "#d8e2ff",
+                      "inverse-surface": "#283044",
+                      "secondary-fixed": "#6ffbbe",
+                      "surface-container-lowest": "#ffffff",
+                      "on-surface": "#131b2e",
+                      "on-tertiary": "#ffffff",
+                      "surface-tint": "#005ac2",
+                      "tertiary": "#4648d4",
+                      "surface-bright": "#faf8ff",
+                      "on-primary": "#ffffff",
+                      "primary-container": "#2170e4",
+                      "surface-container-high": "#e2e7ff",
+                      "on-error": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "on-secondary": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "on-primary-fixed-variant": "#004395",
+                      "surface-container": "#eaedff",
+                      "primary-fixed-dim": "#adc6ff",
+                      "surface-container-low": "#f2f3ff",
+                      "on-secondary-fixed": "#002113",
+                      "inverse-primary": "#adc6ff",
+                      "on-secondary-container": "#00714d",
+                      "surface-dim": "#d2d9f4",
+                      "surface": "#faf8ff",
+                      "inverse-on-surface": "#eef0ff",
+                      "on-tertiary-fixed": "#07006c",
+                      "on-secondary-fixed-variant": "#005236",
+                      "on-surface-variant": "#424754",
+                      "surface-container-highest": "#dae2fd",
+                      "secondary-container": "#6cf8bb",
+                      "outline": "#727785",
+                      "on-tertiary-container": "#fffbff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "sm": "8px",
+                      "md": "16px",
+                      "xl": "32px",
+                      "xs": "4px",
+                      "safe-margin": "20px",
+                      "gutter": "16px",
+                      "2xl": "48px",
+                      "lg": "24px",
+                      "base": "4px"
+              },
+              "fontFamily": {
+                      "headline-lg-mobile": ["Inter"],
+                      "label-md": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "display": ["Inter"],
+                      "headline-lg": ["Inter"],
+                      "label-sm": ["Inter"],
+                      "body-md": ["Inter"]
+              },
+              "fontSize": {
+                      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "display": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 30px rgba(59, 130, 246, 0.08);
+        }
+        .dark .glass-card {
+            background: rgba(19, 27, 46, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .mesh-gradient {
+            background: radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.15) 0px, transparent 50%);
+        }
+        .entrance-anim {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        
+        .view-section {
+            display: none;
+        }
+        .view-section.active {
+            display: block;
+        }
+        .step { display: none; }
+        .step.active { display: block; }
+    </style>
+</head>
+<body class="bg-background text-on-surface selection:bg-primary-fixed-dim selection:text-on-primary-fixed min-h-screen mesh-gradient transition-colors duration-300">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/70 dark:bg-on-background/40 backdrop-blur-xl border-b border-white/20 dark:border-white/10 shadow-[0_4px_30px_rgba(59,130,246,0.08)] flex justify-between items-center px-safe-margin py-md">
+<div class="flex items-center gap-sm"><button class="flex items-center gap-sm hover:opacity-80 transition-opacity" onclick="navigate('landing')"><img alt="AK Logo" class="h-8 w-8 object-contain" src="https://lh3.googleusercontent.com/aida/AP1WRLtOFLN4PTPGOPLKXxb1Mo0CU223UrraSAGuvCZfHVce-iySIZduYSeY5Yzlkbzmop6IZ_A-qgWTWS2tvbiW8i7sZxs2oXKUds3ZtvpTD6mzH5UcwYIi-zKaHO_knmmspvNMOcnFRRlHZjcWzb7eewuLgv5XOs8NfWZw4wxN20H00-4Aqi-iWDc8hUwokST9Gcfd4TeQ03Gq715vwvJvkZZCbfVcJgb_Ksh1vziGn0GAYsO-ysVqpY3JXg"/><span class="font-headline-md text-headline-md font-bold tracking-tight text-primary dark:text-primary-fixed-dim">NutriGuide AI</span></button></div>
+<div class="flex items-center gap-md">
+<button class="p-xs text-on-surface-variant hover:opacity-80 transition-opacity active:scale-95 transition-transform" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<button class="block h-8 w-8 rounded-full bg-primary-container/20 overflow-hidden border border-primary/20 transition-transform active:scale-95 hover:opacity-80" onclick="navigate('profile')">
+<img class="w-full h-full object-cover" data-alt="A professional user profile avatar in a clean, minimalist 3D clay style with soft lighting and a blue background, matching the NutriGuide AI high-end futuristic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfrwmtG8U0pL5i8NFZxsjDYj0oWu_PFDadJy2MI6hc75opuG_QLYDeiuJC9S6iO1tmFFr56o9pa-mcCedaGqpeooQd9S7my7GieTnZk6_uOhWo8dO0sIauV810VFfyKOsgLGMqLNL5CkT8ctbPqETSqlt_USqPk1XZ9GGEHxjBjtcL47XCW6BZzv3UjZzKa_gXal7I7yxDGZn-NDUJ-2zgFBQe3k41JznbGqX6YgJ73h9JU3zKFIMfk_MQ1M-jRN0EaElg5p4iVzc"/>
+</button>
+</div>
+</header>
+<main class="pt-2xl pb-2xl px-safe-margin overflow-x-hidden min-h-[calc(100vh-100px)]">
+<!-- LANDING VIEW -->
+<div class="view-section active mt-xl max-w-7xl mx-auto" id="view-landing">
+<!-- Hero Section -->
+<section class="flex flex-col md:flex-row items-center gap-xl md:gap-2xl">
+<div class="flex-1 text-center md:text-left entrance-anim" style="animation-play-state: running;">
+<span class="inline-block px-md py-xs rounded-full bg-primary/10 text-primary font-label-sm text-label-sm mb-md tracking-widest uppercase">AI-Powered Precision</span>
+<h1 class="font-display text-display text-on-surface mb-md">Smart Nutrition Recommendations <span class="text-primary">Powered by AI</span></h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-xl max-w-xl mx-auto md:mx-0">Unlock your peak performance with personalized dietary insights tailored to your unique metabolism and lifestyle goals.</p>
+<div class="flex flex-col sm:flex-row gap-md justify-center md:justify-start">
+<button class="bg-primary text-on-primary px-xl py-md rounded-lg font-label-md text-label-md hover:shadow-lg hover:shadow-primary/20 active:scale-95 transition-all" onclick="navigate('assessment')">Get Started</button>
+<button class="glass-card text-primary px-xl py-md rounded-lg font-label-md text-label-md hover:bg-primary/5 active:scale-95 transition-all border-primary/20 border" onclick="navigate('assessment')">Learn More</button>
+</div>
+</div>
+<div class="flex-1 w-full max-w-lg md:max-w-none entrance-anim delay-1" style="animation-play-state: running;">
+<div class="relative group">
+<!-- Glow effect -->
+<div class="absolute -inset-4 bg-gradient-to-tr from-primary/20 to-secondary/20 rounded-2xl blur-3xl opacity-50 group-hover:opacity-75 transition-opacity"></div>
+<div class="relative glass-card rounded-xl overflow-hidden aspect-square md:aspect-video flex items-center justify-center p-md">
+<img class="w-full h-full object-cover rounded-md shadow-2xl" data-alt="A high-end, futuristic digital illustration of a glowing holographic human silhouette surrounded by vibrant nutritional data icons like avocados, clean proteins, and molecular structures. The visual style is clinical yet inviting, using a palette of primary blue and emerald green with soft glassmorphism effects and depth-of-field." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyAXPeuHEsli3Kzlh10A9glaB9JuOKArtNdyCeWy25FqPA3Ovf3vJQYDnkI-gxuh79b7Q_ymbVsD-HDTdLkbaKnNPkWHOIUrQSFy8CkGmM5Vu00uAdi4xlpObCBTZPN9LTzMcTUBugOsTeSYe7rA9ow9aADE1pNoAEbkHr9V5oCeeHER8mCi0AbGOGAD7ou0kBpxTzcGOz8IIb36DonhBtCvGWynn8btitet8Oc7nkahbxLax6Qi26sdXySWPOzOgBdH2aS7Wooz4"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Features Bento Grid -->
+<section class="mt-2xl">
+<div class="text-center mb-xl entrance-anim delay-2" style="animation-play-state: running;">
+<h2 class="font-headline-lg text-headline-lg mb-sm">Intelligent Health Metrics</h2>
+<p class="text-on-surface-variant font-body-md text-body-md">Precision analytics to guide your journey.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg flex overflow-x-auto snap-x snap-mandatory no-scrollbar pb-md" id="feature-grid">
+<!-- BMI Card -->
+<div class="glass-card p-xl rounded-xl entrance-anim delay-1 flex flex-col gap-md relative overflow-hidden group snap-center min-w-[85vw] md:min-w-0" style="animation-play-state: running;">
+<div class="absolute top-0 right-0 p-lg text-primary/10">
+<span class="material-symbols-outlined text-6xl" style="font-variation-settings: 'FILL' 1;">monitor_weight</span>
+</div>
+<div class="bg-primary/10 w-12 h-12 rounded-lg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">straighten</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md mb-xs">Smart BMI</h3>
+<p class="text-on-surface-variant font-body-md text-body-md">Dynamic Body Mass Index tracking that accounts for body composition and muscle density.</p>
+</div>
+<button class="mt-auto pt-md flex items-center gap-xs text-primary font-label-md hover:underline cursor-pointer" onclick="navigate('bmi-calculator')">
+                                Explore <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<!-- TDEE Card -->
+<div class="glass-card p-xl rounded-xl entrance-anim delay-2 flex flex-col gap-md relative overflow-hidden border-t-2 border-t-secondary/30 snap-center min-w-[85vw] md:min-w-0" style="animation-play-state: running;">
+<div class="bg-secondary/10 w-12 h-12 rounded-lg flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">bolt</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md mb-xs">Metabolic TDEE</h3>
+<p class="text-on-surface-variant font-body-md text-body-md">AI-calculated Total Daily Energy Expenditure based on your activity peaks and resting heart rate.</p>
+</div>
+<div class="mt-md">
+<div class="w-full bg-surface-variant rounded-full h-2">
+<div class="bg-secondary h-2 rounded-full w-[65%]" style="box-shadow: 0 0 10px rgba(0, 108, 73, 0.3)"></div>
+</div>
+<div class="flex justify-between mt-xs font-label-sm text-label-sm text-secondary">
+<span class="">Activity Level</span>
+<span class="">High Performance</span>
+</div>
+</div>
+</div>
+<!-- Recommendations Card -->
+<div class="glass-card p-xl rounded-xl entrance-anim delay-3 flex flex-col gap-md bg-gradient-to-br from-primary/5 to-secondary/5 snap-center min-w-[85vw] md:min-w-0" style="animation-play-state: running;">
+<div class="bg-primary/10 w-12 h-12 rounded-lg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">restaurant</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md mb-xs">Tailored Macros</h3>
+<p class="text-on-surface-variant font-body-md text-body-md">Personalized protein, carb, and fat distributions generated by our neural network engine.</p>
+</div>
+<div class="flex gap-xs mt-auto">
+<span class="px-sm py-xs bg-secondary/10 text-secondary rounded-full font-label-sm text-label-sm">High Protein</span>
+<span class="px-sm py-xs bg-primary/10 text-primary rounded-full font-label-sm text-label-sm">Low GI</span>
+</div>
+</div>
+</div>
+</section>
+<!-- AI Insight Highlight -->
+<section class="mt-2xl max-w-4xl mx-auto entrance-anim delay-3" style="animation-play-state: running;">
+<div class="glass-card p-xl rounded-xl flex flex-col md:flex-row items-center gap-xl border-2 border-primary/20 shadow-xl overflow-hidden relative">
+<div class="absolute -top-12 -right-12 w-48 h-48 bg-primary/5 rounded-full blur-3xl"></div>
+<div class="w-full md:w-1/3 flex justify-center">
+<div class="relative w-32 h-32">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-variant" cx="64" cy="64" fill="transparent" r="56" stroke="currentColor" stroke-width="12"></circle>
+<circle cx="64" cy="64" fill="transparent" r="56" stroke="url(#healthGradient)" stroke-dasharray="351.8" stroke-dashoffset="70.3" stroke-linecap="round" stroke-width="12"></circle>
+<defs>
+<lineargradient id="healthGradient" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" style="stop-color: #0058be"></stop>
+<stop offset="100%" style="stop-color: #10B981"></stop>
+</lineargradient>
+</defs>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-headline-md text-headline-md text-primary">85</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Score</span>
+</div>
+</div>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-xs text-primary mb-xs">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+<span class="font-label-md text-label-md uppercase tracking-widest">AI Insight</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-sm">Optimization Suggestion</h3>
+<p class="text-on-surface-variant font-body-md text-body-md mb-md">"Based on your 15% increase in weekly cardio intensity, we've adjusted your carbohydrate ceiling by +40g to prevent glycogen depletion while maintaining metabolic flexibility."</p>
+<div class="flex items-center gap-md">
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-primary/20 flex items-center justify-center text-[10px] font-bold">P</div>
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-secondary/20 flex items-center justify-center text-[10px] font-bold">F</div>
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-tertiary/20 flex items-center justify-center text-[10px] font-bold">C</div>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Macro Balance Optimized</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- ASSESSMENT VIEW -->
+<div class="view-section mt-xl max-w-2xl mx-auto" id="view-assessment">
+<div class="text-center mb-xl entrance-anim">
+<h1 class="font-display text-display text-on-surface mb-sm">Health Assessment</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Provide your details to let our AI calculate your optimal nutrition metrics.</p>
+</div>
+<div class="glass-card p-xl rounded-2xl entrance-anim delay-1">
+<div class="flex justify-between mb-xl relative">
+<div class="absolute top-1/2 left-0 w-full h-1 bg-surface-variant -z-10 -translate-y-1/2 rounded-full"></div>
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-sm" id="step-indicator-1">1</div>
+<div class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-bold text-sm" id="step-indicator-2">2</div>
+<div class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-bold text-sm" id="step-indicator-3">3</div>
+<div class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-bold text-sm" id="step-indicator-4">4</div>
+</div>
+<form class="" id="assessment-form" onsubmit="handleAssessmentSubmit(event)">
+<!-- Step 1 -->
+<div class="step active" id="step-1">
+<h2 class="font-headline-md mb-md text-primary">Personal Details</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md mb-xl">
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-xs" for="age">Age</label>
+<input class="w-full bg-surface-variant/50 border border-outline-variant/50 rounded-lg px-md py-sm text-on-surface focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all" id="age" max="100" min="15" required="" type="number" value="30"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-xs" for="gender">Gender</label>
+<select class="w-full bg-surface-variant/50 border border-outline-variant/50 rounded-lg px-md py-sm text-on-surface focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all" id="gender" required="">
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select>
+</div>
+</div>
+<div class="flex justify-end">
+<button class="bg-primary text-on-primary px-lg py-sm rounded-lg font-label-md" onclick="nextStep(2)" type="button">Next</button>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="step" id="step-2">
+<h2 class="font-headline-md mb-md text-primary">Body Metrics</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md mb-xl">
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-xs" for="weight">Weight (kg)</label>
+<input class="w-full bg-surface-variant/50 border border-outline-variant/50 rounded-lg px-md py-sm text-on-surface focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all" id="weight" max="300" min="30" required="" step="0.1" type="number" value="70"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-xs" for="height">Height (cm)</label>
+<input class="w-full bg-surface-variant/50 border border-outline-variant/50 rounded-lg px-md py-sm text-on-surface focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all" id="height" max="250" min="100" required="" type="number" value="175"/>
+</div>
+</div>
+<div class="flex justify-between">
+<button class="text-on-surface-variant hover:text-on-surface px-md py-sm font-label-md" onclick="nextStep(1)" type="button">Back</button>
+<button class="bg-primary text-on-primary px-lg py-sm rounded-lg font-label-md" onclick="nextStep(3)" type="button">Next</button>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="step" id="step-3">
+<h2 class="font-headline-md mb-md text-primary">Lifestyle</h2>
+<div class="mb-xl">
+<label class="block font-label-md text-label-md text-on-surface mb-xs" for="activity">Activity Level</label>
+<select class="w-full bg-surface-variant/50 border border-outline-variant/50 rounded-lg px-md py-sm text-on-surface focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all" id="activity" required="">
+<option value="1.2">Sedentary (Little to no exercise)</option>
+<option value="1.375">Lightly Active (1-3 days/week)</option>
+<option selected="" value="1.55">Moderately Active (3-5 days/week)</option>
+<option value="1.725">Very Active (6-7 days/week)</option>
+<option value="1.9">Extra Active (Physical job/training)</option>
+</select>
+</div>
+<div class="flex justify-between">
+<button class="text-on-surface-variant hover:text-on-surface px-md py-sm font-label-md" onclick="nextStep(2)" type="button">Back</button>
+<button class="bg-primary text-on-primary px-lg py-sm rounded-lg font-label-md" onclick="nextStep(4)" type="button">Next</button>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="step" id="step-4">
+<h2 class="font-headline-md mb-md text-primary">Goal</h2>
+<div class="mb-xl">
+<label class="block font-label-md text-label-md text-on-surface mb-xs" for="goal">Primary Goal</label>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-sm">
+<label class="cursor-pointer">
+<input class="peer sr-only" name="goal" required="" type="radio" value="lose"/>
+<div class="text-center p-md rounded-lg border border-outline-variant/50 peer-checked:border-primary peer-checked:bg-primary/10 transition-all">
+<span class="material-symbols-outlined block mb-xs text-primary">trending_down</span>
+<span class="font-label-sm">Lose Weight</span>
+</div>
+</label>
+<label class="cursor-pointer">
+<input checked="" class="peer sr-only" name="goal" type="radio" value="maintain"/>
+<div class="text-center p-md rounded-lg border border-outline-variant/50 peer-checked:border-secondary peer-checked:bg-secondary/10 transition-all">
+<span class="material-symbols-outlined block mb-xs text-secondary">drag_handle</span>
+<span class="font-label-sm">Maintain</span>
+</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="goal" type="radio" value="gain"/>
+<div class="text-center p-md rounded-lg border border-outline-variant/50 peer-checked:border-tertiary peer-checked:bg-tertiary/10 transition-all">
+<span class="material-symbols-outlined block mb-xs text-tertiary">trending_up</span>
+<span class="font-label-sm">Build Muscle</span>
+</div>
+</label>
+</div>
+</div>
+<div class="flex justify-between items-center">
+<button class="text-on-surface-variant hover:text-on-surface px-md py-sm font-label-md transition-colors" onclick="nextStep(3)" type="button">Back</button>
+<button class="bg-primary text-on-primary px-xl py-md rounded-lg font-label-md text-label-md hover:shadow-lg hover:shadow-primary/20 active:scale-95 transition-all flex items-center gap-sm" type="submit">
+<span class="material-symbols-outlined text-sm">auto_awesome</span> Calculate Metrics
+                    </button>
+</div>
+</div>
+</form>
+</div>
+</div>
+<!-- DASHBOARD VIEW -->
+<div class="view-section mt-xl max-w-7xl mx-auto" id="view-dashboard">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-xl entrance-anim">
+<div>
+<h1 class="font-display text-headline-lg text-on-surface mb-xs">Your AI Nutrition Profile</h1>
+<p class="font-body-md text-on-surface-variant">Personalized insights updated for today.</p>
+</div>
+<button class="mt-md md:mt-0 glass-card text-primary px-md py-sm rounded-lg font-label-md flex items-center gap-xs hover:bg-primary/5 transition-colors" onclick="navigate('assessment')">
+<span class="material-symbols-outlined text-sm">edit</span> Re-calculate
+            </button>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-xl">
+<!-- Left Col: Core Metrics -->
+<div class="lg:col-span-1 space-y-md">
+<!-- TDEE & Goal Summary -->
+<div class="glass-card p-xl rounded-2xl entrance-anim delay-1 bg-gradient-to-br from-primary/5 to-transparent relative overflow-hidden">
+<div class="absolute -right-8 -top-8 w-32 h-32 bg-primary/10 rounded-full blur-2xl"></div>
+<div class="flex items-center gap-sm mb-md text-primary">
+<span class="material-symbols-outlined">local_fire_department</span>
+<h2 class="font-headline-md text-headline-md">Daily Target</h2>
+</div>
+<div class="flex items-end gap-xs mb-sm">
+<span class="font-display text-4xl text-on-surface font-bold" id="dash-tdee">2,450</span>
+<span class="font-label-md text-on-surface-variant mb-1">kcal</span>
+</div>
+<p class="font-body-md text-on-surface-variant mb-md" id="dash-goal-text">Calculated to help you maintain your current physique.</p>
+<div class="flex justify-between items-center text-sm">
+<div class="bg-surface-variant/50 px-sm py-xs rounded font-label-sm text-on-surface">
+                            BMI: <span class="font-bold text-primary" id="dash-bmi">22.5</span>
+</div>
+<div class="text-secondary font-label-sm font-semibold" id="dash-bmi-status">Normal</div>
+</div>
+</div>
+<!-- Hydration -->
+<div class="glass-card p-md rounded-2xl entrance-anim delay-2 flex items-center gap-md">
+<div class="bg-blue-500/10 w-12 h-12 rounded-full flex items-center justify-center text-blue-500">
+<span class="material-symbols-outlined">water_drop</span>
+</div>
+<div>
+<h3 class="font-label-md text-on-surface-variant">Recommended Water</h3>
+<p class="font-headline-md text-on-surface"><span id="dash-water">3.2</span> L / day</p>
+</div>
+</div>
+</div>
+<!-- Right Col: Macros & Chart -->
+<div class="lg:col-span-2 space-y-md">
+<div class="glass-card p-xl rounded-2xl entrance-anim delay-2 h-full flex flex-col">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-lg">Macro Distribution</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-xl flex-1 items-center">
+<!-- Chart Container -->
+<div class="relative w-full max-w-[250px] mx-auto aspect-square">
+<canvas id="macroChart"></canvas>
+</div>
+<!-- Macro Details -->
+<div class="space-y-sm">
+<div class="p-sm rounded-lg bg-surface-variant/30 flex items-center gap-md border-l-4 border-primary">
+<div class="flex-1">
+<h4 class="font-label-sm text-on-surface-variant uppercase tracking-wider">Protein</h4>
+<p class="font-headline-md text-on-surface"><span id="macro-p">180</span>g</p>
+</div>
+<div class="font-label-md text-primary font-bold">30%</div>
+</div>
+<div class="p-sm rounded-lg bg-surface-variant/30 flex items-center gap-md border-l-4 border-tertiary">
+<div class="flex-1">
+<h4 class="font-label-sm text-on-surface-variant uppercase tracking-wider">Carbs</h4>
+<p class="font-headline-md text-on-surface"><span id="macro-c">245</span>g</p>
+</div>
+<div class="font-label-md text-tertiary font-bold">40%</div>
+</div>
+<div class="p-sm rounded-lg bg-surface-variant/30 flex items-center gap-md border-l-4 border-secondary">
+<div class="flex-1">
+<h4 class="font-label-sm text-on-surface-variant uppercase tracking-wider">Fats</h4>
+<p class="font-headline-md text-on-surface"><span id="macro-f">80</span>g</p>
+</div>
+<div class="font-label-md text-secondary font-bold">30%</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- AI Recommendations -->
+<div class="mt-xl glass-card p-xl rounded-2xl entrance-anim delay-3 border border-primary/20">
+<div class="flex items-center gap-sm mb-md text-primary">
+<span class="material-symbols-outlined">psychology</span>
+<h2 class="font-headline-md text-headline-md">AI Protocol</h2>
+</div>
+<ul class="space-y-sm" id="dash-tips">
+<li class="flex gap-md p-md bg-surface-variant/30 rounded-lg">
+<span class="material-symbols-outlined text-tertiary">schedule</span>
+<p class="font-body-md text-on-surface-variant"><strong class="text-on-surface">Timing:</strong> Consume 30% of your daily carbs pre-workout for optimal energy availability.</p>
+</li>
+<li class="flex gap-md p-md bg-surface-variant/30 rounded-lg">
+<span class="material-symbols-outlined text-secondary">nutrition</span>
+<p class="font-body-md text-on-surface-variant"><strong class="text-on-surface">Protein Quality:</strong> Focus on complete amino acid profiles. Animal sources or combined plant proteins (rice + beans) are ideal.</p>
+</li>
+</ul>
+</div>
+</div>
+<!-- BMI CALCULATOR VIEW -->
+<div class="view-section mt-xl max-w-2xl mx-auto" id="view-bmi-calculator">
+<div class="text-center mb-xl entrance-anim">
+<h1 class="font-display text-display text-on-surface mb-sm">BMI Calculator</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Instantly calculate your Body Mass Index.</p>
+</div>
+<div class="glass-card p-xl rounded-2xl entrance-anim delay-1">
+<div class="space-y-lg">
+<div>
+<label class="flex justify-between font-label-md text-label-md text-on-surface mb-xs" for="bmi-weight-slider">
+<span>Weight (kg)</span>
+<span class="font-bold text-primary" id="bmi-weight-val">70</span>
+</label>
+<input class="w-full accent-primary" id="bmi-weight-slider" max="200" min="30" oninput="updateBMICalc()" step="1" type="range" value="70"/>
+</div>
+<div>
+<label class="flex justify-between font-label-md text-label-md text-on-surface mb-xs" for="bmi-height-slider">
+<span>Height (cm)</span>
+<span class="font-bold text-primary" id="bmi-height-val">175</span>
+</label>
+<input class="w-full accent-primary" id="bmi-height-slider" max="250" min="100" oninput="updateBMICalc()" step="1" type="range" value="175"/>
+</div>
+<div class="p-lg bg-surface-variant/30 rounded-xl text-center border border-outline-variant/30 mt-xl">
+<h3 class="font-headline-md text-on-surface mb-xs">Your BMI</h3>
+<div class="font-display text-5xl text-primary font-bold mb-sm" id="bmi-result">22.9</div>
+<div class="inline-block px-md py-xs rounded-full bg-secondary/10 text-secondary font-label-sm font-bold" id="bmi-result-status">Normal</div>
+</div>
+</div>
+</div>
+</div>
+<!-- PROFILE VIEW -->
+<div class="view-section mt-xl max-w-3xl mx-auto" id="view-profile">
+<div class="glass-card p-xl rounded-2xl entrance-anim">
+<div class="flex flex-col md:flex-row items-center md:items-start gap-xl">
+<div class="w-32 h-32 rounded-full overflow-hidden border-4 border-primary/20 shadow-lg shrink-0">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfrwmtG8U0pL5i8NFZxsjDYj0oWu_PFDadJy2MI6hc75opuG_QLYDeiuJC9S6iO1tmFFr56o9pa-mcCedaGqpeooQd9S7my7GieTnZk6_uOhWo8dO0sIauV810VFfyKOsgLGMqLNL5CkT8ctbPqETSqlt_USqPk1XZ9GGEHxjBjtcL47XCW6BZzv3UjZzKa_gXal7I7yxDGZn-NDUJ-2zgFBQe3k41JznbGqX6YgJ73h9JU3zKFIMfk_MQ1M-jRN0EaElg5p4iVzc"/>
+</div>
+<div class="flex-1 text-center md:text-left">
+<h1 class="font-display text-3xl text-on-surface mb-xs">Ak Akash</h1>
+<p class="font-body-md text-on-surface-variant mb-md">Premium Member • Joined 2023</p>
+<div class="flex flex-wrap gap-sm justify-center md:justify-start mb-md">
+<span class="px-sm py-xs bg-primary/10 text-primary rounded-full font-label-sm">High Performance</span>
+<span class="px-sm py-xs bg-secondary/10 text-secondary rounded-full font-label-sm">Maintain Goal</span>
+</div>
+</div>
+<button class="glass-card p-sm rounded-lg text-on-surface-variant hover:text-primary transition-colors" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+</div>
+<div class="mt-xl pt-xl border-t border-outline-variant/20 grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="p-md bg-surface-variant/30 rounded-xl">
+<h3 class="font-label-md text-on-surface-variant mb-xs uppercase tracking-wider">AI Summary</h3>
+<p class="font-body-md text-on-surface">Metabolism is fully adapted to current macro distribution. Ready for slight caloric deficit if fat loss is desired.</p>
+</div>
+<div class="p-md bg-surface-variant/30 rounded-xl flex flex-col justify-center gap-sm">
+<button class="text-left font-label-md text-on-surface hover:text-primary flex items-center justify-between" onclick="navigate('assessment')">
+<span>Update Measurements</span>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+<button class="text-left font-label-md text-on-surface hover:text-primary flex items-center justify-between">
+<span>Account Settings</span>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+<button class="text-left font-label-md text-error hover:text-error/80 flex items-center justify-between">
+<span>Sign Out</span>
+<span class="material-symbols-outlined text-sm">logout</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<footer class="pb-2xl md:pb-md pt-md text-center">
+<p class="font-label-sm text-label-sm text-on-surface-variant">
+    Developed by Ak Akash
+  </p>
+</footer>
+<!-- Navigation Shell (Bottom Mobile) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 rounded-t-xl bg-surface/70 dark:bg-on-background/40 backdrop-blur-xl border-t border-white/20 dark:border-white/10 shadow-[0_-4px_30px_rgba(59,130,246,0.08)] flex justify-around items-center w-full px-gutter py-sm pb-safe" id="bottom-nav">
+<button class="nav-btn flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-md py-xs hover:bg-primary/5 transition-colors active:scale-95 transition-transform" data-target="landing" onclick="navigate('landing')">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</button>
+<button class="nav-btn flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-md py-xs hover:bg-primary/5 transition-colors active:scale-95 transition-transform" data-target="assessment" onclick="navigate('assessment')">
+<span class="material-symbols-outlined">calculate</span>
+<span class="font-label-sm text-label-sm">Assess</span>
+</button>
+<button class="nav-btn flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-md py-xs hover:bg-primary/5 transition-colors active:scale-95 transition-transform" data-target="dashboard" onclick="navigate('dashboard')">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</button>
+</nav>
+<!-- Desktop Floating CTA for consistent experience -->
+<div class="hidden md:flex fixed bottom-8 right-8 z-40">
+<button class="bg-primary text-on-primary h-14 w-14 rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all" onclick="navigate('assessment')">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+<script>
+        // --- SPA NAVIGATION LOGIC ---
+        let macroChartInstance = null;
+
+        function navigate(viewId) {
+            // Hide all sections
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Show target
+            const targetView = document.getElementById('view-' + viewId);
+            if(targetView) {
+                targetView.classList.add('active');
+                
+                // Retrigger animations
+                const anims = targetView.querySelectorAll('.entrance-anim');
+                anims.forEach(el => {
+                    el.style.animation = 'none';
+                    el.offsetHeight; /* trigger reflow */
+                    el.style.animation = null; 
+                    el.style.animationPlayState = 'running';
+                });
+
+                // Update bottom nav state
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    if(btn.dataset.target === viewId) {
+                        btn.classList.add('bg-primary/10', 'dark:bg-primary-container/20', 'text-primary', 'dark:text-primary-fixed-dim', 'rounded-full');
+                        btn.classList.remove('text-on-surface-variant', 'dark:text-outline-variant');
+                        btn.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 1";
+                    } else {
+                        btn.classList.remove('bg-primary/10', 'dark:bg-primary-container/20', 'text-primary', 'dark:text-primary-fixed-dim', 'rounded-full');
+                        btn.classList.add('text-on-surface-variant', 'dark:text-outline-variant');
+                        btn.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 0";
+                    }
+                });
+
+                // Re-init chart if dashboard
+                if(viewId === 'dashboard' && window.currentNutritionData) {
+                    renderChart(window.currentNutritionData);
+                }
+            }
+        }
+        
+        // --- ASSESSMENT WIZARD LOGIC ---
+        function nextStep(stepNum) {
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            document.getElementById('step-' + stepNum).classList.add('active');
+            
+            for(let i=1; i<=4; i++) {
+                const ind = document.getElementById('step-indicator-' + i);
+                if(i <= stepNum) {
+                    ind.className = "w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-sm transition-colors";
+                } else {
+                    ind.className = "w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-bold text-sm transition-colors";
+                }
+            }
+        }
+
+        // --- NUTRITION LOGIC ---
+        function calculateMetrics(weight, height, age, gender, activity, goal) {
+            // Calculate BMR (Mifflin-St Jeor)
+            let bmr;
+            if (gender === 'male') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+
+            // Calculate TDEE
+            let tdee = bmr * activity;
+
+            // Adjust for goal
+            let targetCalories = tdee;
+            if (goal === 'lose') {
+                targetCalories = tdee - 500;
+            } else if (goal === 'gain') {
+                targetCalories = tdee + 300;
+            }
+
+            // BMI
+            const heightM = height / 100;
+            const bmi = weight / (heightM * heightM);
+
+            // Water (liters)
+            const water = weight * 0.033;
+
+            // Macros (Rough estimates based on goals)
+            let proteinPct, fatPct, carbPct;
+            
+            if(goal === 'lose') {
+                proteinPct = 0.40;
+                fatPct = 0.35;
+                carbPct = 0.25;
+            } else if (goal === 'gain') {
+                proteinPct = 0.30;
+                fatPct = 0.25;
+                carbPct = 0.45;
+            } else { // maintain
+                proteinPct = 0.30;
+                fatPct = 0.30;
+                carbPct = 0.40;
+            }
+
+            const pGrams = (targetCalories * proteinPct) / 4;
+            const fGrams = (targetCalories * fatPct) / 9;
+            const cGrams = (targetCalories * carbPct) / 4;
+
+            return {
+                tdee: Math.round(targetCalories),
+                bmi: bmi.toFixed(1),
+                water: water.toFixed(1),
+                goal: goal,
+                macros: {
+                    p: Math.round(pGrams),
+                    f: Math.round(fGrams),
+                    c: Math.round(cGrams),
+                    pcts: { p: proteinPct*100, f: fatPct*100, c: carbPct*100 }
+                }
+            };
+        }
+
+        function handleAssessmentSubmit(e) {
+            e.preventDefault();
+            
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const activity = parseFloat(document.getElementById('activity').value);
+            const goal = document.querySelector('input[name="goal"]:checked').value;
+
+            const results = calculateMetrics(weight, height, age, gender, activity, goal);
+            
+            // Store globally
+            window.currentNutritionData = results;
+            
+            // Update Dashboard DOM
+            document.getElementById('dash-tdee').textContent = results.tdee.toLocaleString();
+            document.getElementById('dash-bmi').textContent = results.bmi;
+            document.getElementById('dash-water').textContent = results.water;
+            
+            let bmiStatus = 'Normal';
+            let bmiColor = 'text-secondary';
+            if(results.bmi < 18.5) { bmiStatus = 'Underweight'; bmiColor = 'text-tertiary'; }
+            else if(results.bmi >= 25) { bmiStatus = 'Overweight'; bmiColor = 'text-error'; }
+            
+            const bmiEl = document.getElementById('dash-bmi-status');
+            bmiEl.textContent = bmiStatus;
+            bmiEl.className = `${bmiColor} font-label-sm font-semibold`;
+
+            const goalTexts = {
+                'lose': 'Calculated for sustainable fat loss (-500 kcal/day).',
+                'maintain': 'Calculated to maintain your current body composition.',
+                'gain': 'Calculated for lean muscle gain (+300 kcal/day).'
+            };
+            document.getElementById('dash-goal-text').textContent = goalTexts[results.goal];
+
+            document.getElementById('macro-p').textContent = results.macros.p;
+            document.getElementById('macro-c').textContent = results.macros.c;
+            document.getElementById('macro-f').textContent = results.macros.f;
+
+            // Navigate to Dashboard
+            navigate('dashboard');
+        }
+
+        function renderChart(data) {
+            const ctx = document.getElementById('macroChart').getContext('2d');
+            
+            if(macroChartInstance) {
+                macroChartInstance.destroy();
+            }
+
+            // Get computed colors
+            const getVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name);
+            // Fallback hexes if variables not set via Tailwind plugin in JS runtime
+            const cPrimary = '#0058be';
+            const cTertiary = '#4648d4';
+            const cSecondary = '#006c49';
+
+            macroChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Protein', 'Carbs', 'Fats'],
+                    datasets: [{
+                        data: [data.macros.pcts.p, data.macros.pcts.c, data.macros.pcts.f],
+                        backgroundColor: [cPrimary, cTertiary, cSecondary],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+        
+        // --- BMI CALCULATOR LOGIC ---
+        function updateBMICalc() {
+            const weight = parseFloat(document.getElementById('bmi-weight-slider').value);
+            const height = parseFloat(document.getElementById('bmi-height-slider').value);
+            
+            document.getElementById('bmi-weight-val').textContent = weight;
+            document.getElementById('bmi-height-val').textContent = height;
+            
+            const heightM = height / 100;
+            const bmi = weight / (heightM * heightM);
+            
+            document.getElementById('bmi-result').textContent = bmi.toFixed(1);
+            
+            const statusEl = document.getElementById('bmi-result-status');
+            if(bmi < 18.5) {
+                statusEl.textContent = 'Underweight';
+                statusEl.className = 'inline-block px-md py-xs rounded-full bg-tertiary/10 text-tertiary font-label-sm font-bold';
+            } else if(bmi >= 25) {
+                statusEl.textContent = 'Overweight';
+                statusEl.className = 'inline-block px-md py-xs rounded-full bg-error/10 text-error font-label-sm font-bold';
+            } else {
+                statusEl.textContent = 'Normal';
+                statusEl.className = 'inline-block px-md py-xs rounded-full bg-secondary/10 text-secondary font-label-sm font-bold';
+            }
+        }
+
+
+        // --- INIT ---
+        // Simple Intersection Observer for entrance animations on scroll
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !entry.target.style.animationPlayState) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.entrance-anim').forEach(el => {
+            el.style.animationPlayState = 'paused';
+            observer.observe(el);
+        });
+        
+        // Setup initial dummy data for dashboard preview if accessed directly
+        window.currentNutritionData = calculateMetrics(70, 175, 30, 'male', 1.55, 'maintain');
+
+        // Initialize first view state
+        navigate('landing');
+
+    </script>
+</body></html>
